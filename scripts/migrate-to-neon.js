@@ -7,7 +7,7 @@
  * to run again.
  *
  * Needs DATABASE_URL, CONTENTFUL_SPACE_ID, CONTENTFUL_ACCESS_TOKEN, and (for users and settings)
- * LEGACY_DATABASE_URL in .env / .env.local.
+ * LEGACY_DATABASE_URL in .env.
  *
  * Usage:
  *   npx prisma migrate deploy
