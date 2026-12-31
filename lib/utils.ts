@@ -11,6 +11,8 @@ export function cn(...inputs: ClassValue[]) {
 export function slugify(text: string): string {
 	return text
 		.toString()
+		.normalize("NFD")
+		.replace(/[\u0300-\u036f]/g, "") // Turn accented letters into plain ones (café -> cafe)
 		.toLowerCase()
 		.trim()
 		.replace(/\s+/g, "-") // Replace spaces with hyphens
@@ -48,10 +50,14 @@ export function gramsToFluidOunces(grams: number): number {
 }
 
 /**
- * Formats a date string to MM/DD/YYYY 12:00am/pm format
+ * Formats a date string to MM/DD/YYYY 12:00am/pm format, or MM/DD/YYYY when it has no time
  */
 export function formatBrewDate(dateString: string | undefined): string {
 	if (!dateString) return "";
+
+	// A date without a time is a calendar day. Parsing it as UTC would show the day before in US time zones.
+	const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+	if (day) return `${day[2]}/${day[3]}/${day[1]}`;
 
 	try {
 		const date = new Date(dateString);

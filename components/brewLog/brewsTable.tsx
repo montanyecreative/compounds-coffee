@@ -2,7 +2,8 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { CoffeeBrewPost } from "@/lib/contentful";
+// import { CoffeeBrewPost } from "@/lib/contentful";
+import type { CoffeeBrewPost } from "@/lib/neon";
 import { useTranslations } from "@/lib/useTranslations";
 import { ArrowUp, ArrowDown } from "lucide-react";
 import { formatBrewDate } from "@/lib/utils";
@@ -55,7 +56,7 @@ export default function BrewsTable({ brews, sortColumn, sortDirection, onSort }:
 				<TableBody>
 					{brews.map((brew) => {
 						const handleRowClick = () => {
-							const base = `/coffee-brews/${encodeURIComponent(brew.fields.name)}`;
+							const base = `/coffee-brews/${encodeURIComponent(brew.fields.slug ?? brew.fields.name)}`;
 							const to = currentLang ? `${base}?lang=${encodeURIComponent(currentLang)}` : base;
 							router.push(to);
 						};
@@ -65,20 +66,14 @@ export default function BrewsTable({ brews, sortColumn, sortDirection, onSort }:
 								<TableCell>
 									<b>{brew.fields.name}</b>
 								</TableCell>
-								<TableCell>{brew.fields.region}</TableCell>
-								<TableCell>{brew.fields.roastLevel}</TableCell>
-								<TableCell>{brew.fields.process}</TableCell>
-								<TableCell>{brew.fields.brewMethod}</TableCell>
-								<TableCell>{formatBrewDate(brew.fields.brewDate as string)}</TableCell>
-								<TableCell>
-									{brew.fields.coffeeDose}
-									{brew.fields.coffeeDose ? "g" : ""}
-								</TableCell>
-								<TableCell>
-									{brew.fields.coffeeYield}
-									{brew.fields.coffeeYield ? "g" : ""}
-								</TableCell>
-								<TableCell>{brew.fields.tastingHighlights}</TableCell>
+								<TableCell>{brew.fields.region ?? "N/A"}</TableCell>
+								<TableCell>{brew.fields.roastLevel ?? "N/A"}</TableCell>
+								<TableCell>{brew.fields.process ?? "N/A"}</TableCell>
+								<TableCell>{brew.fields.brewMethod ?? "N/A"}</TableCell>
+								<TableCell>{formatBrewDate(brew.fields.brewDate) || "N/A"}</TableCell>
+								<TableCell>{brew.fields.coffeeDose !== undefined ? `${brew.fields.coffeeDose}g` : "N/A"}</TableCell>
+								<TableCell>{brew.fields.coffeeYield !== undefined ? `${brew.fields.coffeeYield}g` : "N/A"}</TableCell>
+								<TableCell>{brew.fields.tastingHighlights ?? "N/A"}</TableCell>
 							</TableRow>
 						);
 					})}

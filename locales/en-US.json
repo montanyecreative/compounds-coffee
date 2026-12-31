@@ -4,7 +4,7 @@
 		"brewMethods": "Brew Methods",
 		"contact": "Contact Us",
 		"roasters": "Roasters & Shops",
-		"admin": "Admin",
+		"admin": "Dashboard",
 		"login": "Login",
 		"logout": "Logout"
 	},
@@ -13,6 +13,9 @@
 		"back": "← Back to Brew Methods"
 	},
 	"labels": {
+		"brewedAt": "Brewed At",
+		"brewedAtHome": "Home",
+		"brewedAtRoaster": "Roaster",
 		"targets": "Targets",
 		"timing": "Timing",
 		"notes": "Notes",
@@ -110,8 +113,8 @@
 		"contactUs": "Contact us"
 	},
 	"errors": {
-		"noBrewMethodsFound": "No brew methods found in Contentful.",
-		"noCoffeeBrewsFound": "No coffee brews found. Make sure your Contentful credentials are set up correctly.",
+		"noBrewMethodsFound": "No brew methods found.",
+		"noCoffeeBrewsFound": "No coffee brews found. Make sure your Neon database connection is set up correctly.",
 		"noRoastersFound": "No roasters or coffee shops found."
 	},
 	"coffeeBrews": {
@@ -152,6 +155,12 @@
 		"ctaAria": "Go to the Coffee Brews page"
 	},
 	"roasters": {
+		"reviews": {
+			"title": "Google Reviews",
+			"count": "{count} reviews",
+			"seeAll": "See all on Google Maps",
+			"stars": "{rating} out of 5 stars"
+		},
 		"search": {
 			"storeNamePlaceholder": "Search by store name...",
 			"zipcodePlaceholder": "Enter your zipcode...",
@@ -240,7 +249,7 @@
 	"howImMade": {
 		"title": "How I'm Made",
 		"subtitle": "A transparent look at the technology, architecture, and decisions behind Compounds Coffee",
-		"lastUpdated": "Last Updated: December 5th, 2025",
+		"lastUpdated": "Last Updated: December 29th, 2026",
 		"notTranslated": "This page is intentionally mostly not translated and the design is not optimized for translation.",
 		"nav": {
 			"technicalArchitecture": "Technical Architecture",
@@ -271,7 +280,7 @@
 			"repositoryDisclaimers": "Respository/Disclaimers"
 		},
 		"disclaimers": {
-			"notPwaKit": "This is not meant to be a 1-1 resource on how to build on pwa-kit. This is an example of how Contentful can talk to React and Next.js.",
+			"notPwaKit": "This is not meant to be a 1-1 resource on how to build on pwa-kit. This is an example of how Neon can talk to React and Next.js. Update, December 29th, 2026: On this date we decided to go with Neon over Contentful for ease of data organization.",
 			"frontendLeaning": "My technological knowledge is more front-end leaning. Regarding backend development, I'm sure there is a lot of refactoring I could do or ways I could do things better. I definitely favored \"making a PoC\" getting it to work where necessary. I'm always open to feedback and how to improve."
 		}
 	}

@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef } from "react";
-import { Roaster } from "@/lib/contentful";
+// import { Roaster } from "@/lib/contentful";
+import type { Roaster } from "@/lib/neon";
 import { MapPin, Search, X, Palette } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { GoogleMap, LoadScript, Marker, InfoWindow, Autocomplete } from "@react-google-maps/api";
 import { useTranslations } from "@/lib/useTranslations";
 import { createGeocodingFunction } from "@/lib/geocoding";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { defaultMapOptions, styledMapOptions } from "./googleMapStyles";
 import { createRoasterSlug } from "@/lib/utils";
 
@@ -26,7 +26,6 @@ const mapContainerStyle = {
 
 export default function RoastersMap({ roasters, onLoadingChange }: RoastersMapProps) {
 	const { translations, lang } = useTranslations();
-	const searchParams = useSearchParams();
 	const [selectedRoaster, setSelectedRoaster] = useState<string | null>(null);
 	const [mapView, setMapView] = useState<"map" | "list">("map");
 	const [map, setMap] = useState<google.maps.Map | null>(null);
@@ -351,7 +350,8 @@ export default function RoastersMap({ roasters, onLoadingChange }: RoastersMapPr
 																}`}
 															/>
 															<span>
-																{addresses[roaster.sys.id] ||
+																{roaster.fields.address ||
+																	addresses[roaster.sys.id] ||
 																	`${locationData.lat.toFixed(4)}, ${locationData.lon.toFixed(4)}`}
 															</span>
 														</div>
@@ -424,13 +424,8 @@ export default function RoastersMap({ roasters, onLoadingChange }: RoastersMapPr
 																	roaster.fields.shopName as string,
 																	roaster.sys.id
 																);
-																const testParam = searchParams?.get("test") === "true" ? "&test=true" : "";
 																const langParam =
-																	lang && lang !== "en-US"
-																		? `?lang=${encodeURIComponent(lang)}${testParam}`
-																		: testParam
-																		? `?test=true`
-																		: "";
+																	lang && lang !== "en-US" ? `?lang=${encodeURIComponent(lang)}` : "";
 																return `/roasters-and-shops/${encodeURIComponent(roasterSlug)}${langParam}`;
 															})()}
 															className="text-xs text-blue-600 hover:underline"

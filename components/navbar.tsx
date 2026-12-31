@@ -8,7 +8,6 @@ import { useSession, signOut } from "next-auth/react";
 import { useTranslations } from "@/lib/useTranslations";
 import { navLinks } from "@/lib/navLinks";
 import { HamburgerMenuIcon, Cross1Icon } from "@radix-ui/react-icons";
-import { Button } from "@/components/ui/button";
 
 const logo = "/logo.webp";
 
@@ -19,6 +18,8 @@ function NavbarContent() {
 	const searchParams = useSearchParams();
 	const currentLang = searchParams.get("lang") || "en-US";
 	const { translations } = useTranslations();
+	// French labels are longer, so they need smaller text to fit beside the logo on a landscape tablet
+	const navTextSize = currentLang === "fr-CA" ? "text-[11px] xl:text-[13px]" : "text-[12px] xl:text-[13px]";
 	const { data: session, status } = useSession();
 	const router = useRouter();
 
@@ -56,20 +57,20 @@ function NavbarContent() {
 
 	return (
 		<nav className={`w-full flex py-6 justify-between items-center navbar ${show && "nav-show"}`} id="navbar">
-			<div className="container mx-auto">
+			<div className="w-full px-4 xl:px-8">
 				<div className="flex">
-					<div className="logo">
+					<div className="logo shrink-0 whitespace-nowrap">
 						<Link href="/" className="flex">
 							<Image src={logo} alt="logo" width="50" height="35" />
 							<span className="text-white ml-2 text-[20px]">Compounds Coffee</span>
 						</Link>
 					</div>
 
-					<ul className="list-none lg:flex hidden justify-end flex-1 items-center">
+					<ul className="list-none lg:flex hidden justify-end flex-1 items-center gap-4 xl:gap-8">
 						{navLinks.map((nav, index) => (
 							<li
 								key={nav.id}
-								className="text-white uppercase cursor-pointer text-[12px] lg:text-[13px] mr-3 md:mr-5 lg:mr-8"
+								className={`text-white uppercase cursor-pointer ${navTextSize} whitespace-nowrap`}
 								onClick={() => setActive(nav.link)}
 							>
 								<a
@@ -81,26 +82,40 @@ function NavbarContent() {
 							</li>
 						))}
 					</ul>
-					<div className="hidden lg:flex ml-2 items-center gap-3 text-white text-[12px]">
-						{status === "authenticated" ? (
-							<span className="text-white uppercase cursor-pointer text-[12px] lg:text-[13px] mr-3 md:mr-5">
-								<Link href="/admin" className={`hover:custom-hover ${currentRoute === "/admin" ? "custom-underline" : ""}`}>
-									{translations("nav.admin")}
-								</Link>
-								<Button variant="ghost" onClick={handleLogout}>
-									{translations("nav.logout")}
-								</Button>
-							</span>
-						) : (
-							<span className="text-white uppercase cursor-pointer text-[12px] lg:text-[13px] mr-3 md:mr-5 lg:mr-8">
-								<Link
-									href={buildHrefWithLang("/login", currentLang)}
-									className={`hover:custom-hover ${currentRoute === "/login" ? "custom-underline" : ""}`}
-								>
-									{translations("nav.login")}
-								</Link>
-							</span>
-						)}
+					<div className={`hidden lg:flex ml-4 xl:ml-8 items-center text-white ${navTextSize}`}>
+						<div className="flex items-center gap-4 xl:gap-8 border-l border-charcoal pl-4 xl:pl-8 mr-4 xl:mr-8 whitespace-nowrap">
+							{/* The inner spans keep the hover underline from changing the height, which made these links bounce */}
+							{status === "authenticated" ? (
+								<>
+									<span>
+										<Link
+											href="/admin"
+											className={`uppercase hover:custom-hover ${currentRoute === "/admin" ? "custom-underline" : ""}`}
+										>
+											{translations("nav.admin")}
+										</Link>
+									</span>
+									<button
+										type="button"
+										onClick={handleLogout}
+										className="group uppercase"
+										style={{ fontFamily: "inherit", letterSpacing: "normal" }}
+									>
+										<span className="group-hover:custom-hover">{translations("nav.logout")}</span>
+									</button>
+								</>
+							) : (
+								<span>
+									<Link
+										href={buildHrefWithLang("/login", currentLang)}
+										className={`uppercase hover:custom-hover ${currentRoute === "/login" ? "custom-underline" : ""}`}
+									>
+										{translations("nav.login")}
+									</Link>
+								</span>
+							)}
+						</div>
+						<div className="flex items-center gap-3">
 						<a
 							href={buildHrefWithLang(currentRoute || "/", "en-US")}
 							className={`uppercase ${currentLang === "en-US" ? "font-bold text-brown hover:cursor-pointer" : "opacity-80"}`}
@@ -114,6 +129,7 @@ function NavbarContent() {
 						>
 							FR
 						</a>
+						</div>
 					</div>
 					<div className="lg:hidden flex flex-1 justify-end items-center">
 						<button
@@ -197,9 +213,9 @@ export default function Navbar() {
 		<Suspense
 			fallback={
 				<nav className="w-full flex py-6 justify-between items-center navbar nav-show" id="navbar">
-					<div className="container mx-auto">
+					<div className="w-full px-4 xl:px-8">
 						<div className="flex">
-							<div className="logo">
+							<div className="logo shrink-0 whitespace-nowrap">
 								<Link href="/" className="flex">
 									<Image src={logo} alt="logo" width="50" height="35" />
 									<span className="text-white ml-2 text-[20px]">Compounds Coffee</span>

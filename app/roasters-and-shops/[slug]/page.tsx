@@ -1,13 +1,17 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getRoasterById, getRoasters, getRoastersTest, Roaster } from "@/lib/contentful";
+// import { getRoasterById, getRoasters, getRoastersTest, Roaster } from "@/lib/contentful";
+import { getRoasterById, getRoasters, Roaster } from "@/lib/neon";
+import { googlePlacesEnabled } from "@/lib/googlePlaces";
 import { getTranslations } from "@/lib/i18n";
 import { ExternalLink } from "lucide-react";
 import RoasterLocation from "@/components/location/geocodingClientSide";
 import SingleRoasterMapWrapper from "@/components/location/singleRoasterMapWrapper";
+import RoasterReviews from "@/components/location/roasterReviews";
 import { createRoasterSlug, parseRoasterSlug } from "@/lib/utils";
 
 interface RoasterDetailPageProps {
@@ -19,9 +23,7 @@ interface RoasterDetailPageProps {
 
 export async function generateStaticParams() {
 	const roasters = await getRoasters();
-	const testRoasters = await getRoastersTest();
-	const allRoasters = [...roasters, ...testRoasters];
-	return allRoasters.map((roaster) => ({
+	return roasters.map((roaster) => ({
 		slug: createRoasterSlug(roaster.fields.shopName as string, roaster.sys.id),
 	}));
 }
@@ -30,17 +32,10 @@ export default async function RoasterDetailPage({ params, searchParams }: Roaste
 	const slug = decodeURIComponent(params.slug);
 	const roasterId = parseRoasterSlug(slug);
 	const langParam = typeof searchParams?.lang === "string" ? searchParams?.lang : undefined;
-	const useTestData = searchParams?.test === "true";
 	const roaster = await getRoasterById(roasterId, langParam);
 	const translations = getTranslations(langParam);
 
-	// Build back link with test parameter if needed
-	const testParam = useTestData ? "&test=true" : "";
-	const roastersHref = langParam
-		? `/roasters-and-shops?lang=${encodeURIComponent(langParam)}${testParam}`
-		: useTestData
-		? "/roasters-and-shops?test=true"
-		: "/roasters-and-shops";
+	const roastersHref = langParam ? `/roasters-and-shops?lang=${encodeURIComponent(langParam)}` : "/roasters-and-shops";
 
 	if (!roaster) {
 		notFound();
@@ -51,8 +46,8 @@ export default async function RoasterDetailPage({ params, searchParams }: Roaste
 	const roasterFields = roasterTyped.fields;
 
 	// Extract website value to help TypeScript inference
-	const website = roasterFields.shopWebsite as string;
-	const websiteUrl = website.startsWith("http") ? website : `https://${website}`;
+	const website = roasterFields.shopWebsite;
+	const websiteUrl = website && (website.startsWith("http") ? website : `https://${website}`);
 
 	// Extract phone number value to help TypeScript inference
 	const phoneNumber = roasterFields.shopPhoneNumber as string | undefined;
@@ -94,6 +89,7 @@ export default async function RoasterDetailPage({ params, searchParams }: Roaste
 														: roasterTyped.sys.id
 												}
 												locationData={locationData}
+												savedAddress={roasterFields.address}
 												roasterId={roasterTyped.sys.id}
 											/>
 										</div>
@@ -109,15 +105,19 @@ export default async function RoasterDetailPage({ params, searchParams }: Roaste
 										</div>
 										<div className="flex flex-col md:flex-row md:justify-between border-b pb-2 gap-1 md:gap-0">
 											<span className="font-medium">Website:</span>
-											<Link
-												href={websiteUrl}
-												target="_blank"
-												rel="noopener noreferrer"
-												className="text-brown hover:underline flex items-center gap-1"
-											>
-												{website}
-												<ExternalLink className="h-4 w-4" />
-											</Link>
+											{websiteUrl ? (
+												<Link
+													href={websiteUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="text-brown hover:underline flex items-center gap-1"
+												>
+													{website}
+													<ExternalLink className="h-4 w-4" />
+												</Link>
+											) : (
+												<span>N/A</span>
+											)}
 										</div>
 									</div>
 								</section>
@@ -128,6 +128,12 @@ export default async function RoasterDetailPage({ params, searchParams }: Roaste
 								<SingleRoasterMapWrapper locationData={locationData} shopName={roasterFields.shopName as string} />
 							</div>
 						</div>
+
+						{googlePlacesEnabled && roasterFields.googlePlaceId && (
+							<Suspense fallback={null}>
+								<RoasterReviews placeId={roasterFields.googlePlaceId} lang={langParam} />
+							</Suspense>
+						)}
 
 						<Link href={roastersHref}>
 							<Button className="rounded-full px-10 mb-10 md:mb-10 text-mediumRoast border hover:bg-brown hover:border-brown hover:text-white cursor-pointer uppercase text-[12px]">

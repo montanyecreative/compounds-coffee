@@ -3,7 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { BrewMethod } from "@/lib/contentful";
+// import { BrewMethod } from "@/lib/contentful";
+import type { BrewMethod } from "@/lib/neon";
 import { gramsToFluidOunces } from "@/lib/utils";
 import { useTranslations } from "@/lib/useTranslations";
 

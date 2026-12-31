@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Roaster } from "@/lib/contentful";
+// import { Roaster } from "@/lib/contentful";
+import type { Roaster } from "@/lib/neon";
 import Link from "next/link";
 import { Search, MapPin, X } from "lucide-react";
 import { useSearchParams } from "next/navigation";
@@ -339,16 +340,15 @@ export default function RoastersGrid({ roasters, onLoadingChange }: RoastersGrid
 					{filteredRoasters.map((roaster) => {
 						// Format location - use address if available, otherwise show coordinates
 						const locationData = roaster.fields.shopLocation as { lat: number; lon: number } | undefined;
-						const location = addresses[roaster.sys.id]
-							? addresses[roaster.sys.id]
+						const savedAddress = roaster.fields.address || addresses[roaster.sys.id];
+						const location = savedAddress
+							? savedAddress
 							: locationData
 							? `${locationData.lat.toFixed(4)}, ${locationData.lon.toFixed(4)}`
 							: "N/A";
 
 						const roasterSlug = createRoasterSlug(roaster.fields.shopName as string, roaster.sys.id);
-						const testParam = searchParams?.get("test") === "true" ? "&test=true" : "";
-						const langParam =
-							lang && lang !== "en-US" ? `?lang=${encodeURIComponent(lang)}${testParam}` : testParam ? `?test=true` : "";
+						const langParam = lang && lang !== "en-US" ? `?lang=${encodeURIComponent(lang)}` : "";
 						const roasterDetailUrl = `/roasters-and-shops/${encodeURIComponent(roasterSlug)}${langParam}`;
 
 						return (

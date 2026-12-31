@@ -3,7 +3,8 @@ import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { getCoffeeBrewByName, getCoffeeBrews, Roaster } from "@/lib/contentful";
+// import { getCoffeeBrewByName, getCoffeeBrews, Roaster } from "@/lib/contentful";
+import { getCoffeeBrewByName, getCoffeeBrewBySlug, getCoffeeBrews, Roaster } from "@/lib/neon";
 import { gramsToFluidOunces, createRoasterSlug, formatBrewDate } from "@/lib/utils";
 import { getTranslations } from "@/lib/i18n";
 
@@ -16,13 +17,14 @@ interface BrewDetailPageProps {
 
 export async function generateStaticParams() {
 	const brews = await getCoffeeBrews();
-	return brews.map((brew) => ({ name: encodeURIComponent(brew.fields.name) }));
+	return brews.map((brew) => ({ name: encodeURIComponent(brew.fields.slug ?? brew.fields.name) }));
 }
 
 export default async function BrewDetailPage({ params, searchParams }: BrewDetailPageProps) {
 	const decodedName = decodeURIComponent(params.name);
 	const langParam = typeof searchParams?.lang === "string" ? searchParams?.lang : undefined;
-	const brew = await getCoffeeBrewByName(decodedName, langParam);
+	// Links use the slug. Older links used the coffee name, so those still work.
+	const brew = (await getCoffeeBrewBySlug(decodedName, langParam)) ?? (await getCoffeeBrewByName(decodedName, langParam));
 	const translations = getTranslations(langParam);
 	const brewsHref = langParam ? `/coffee-brews?lang=${encodeURIComponent(langParam)}` : "/coffee-brews";
 
@@ -52,19 +54,19 @@ export default async function BrewDetailPage({ params, searchParams }: BrewDetai
 									<div className="space-y-3">
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.region")}:</span>
-											<span>{brew.fields.region}</span>
+											<span>{brew.fields.region ?? "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.roastLevel")}:</span>
-											<span>{brew.fields.roastLevel}</span>
+											<span>{brew.fields.roastLevel ?? "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.process")}:</span>
-											<span>{brew.fields.process}</span>
+											<span>{brew.fields.process ?? "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.price")}:</span>
-											<span>${brew.fields.price}</span>
+											<span>{brew.fields.price !== undefined ? `$${brew.fields.price}` : "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.roaster")}:</span>
@@ -112,59 +114,56 @@ export default async function BrewDetailPage({ params, searchParams }: BrewDetai
 									<h2 className="text-2xl font-semibold mb-4 text-brown">{translations("coffeeBrews.brewParameters")}</h2>
 									<div className="space-y-3">
 										<div className="flex justify-between border-b pb-2">
+											<span className="font-medium">{translations("labels.brewedAt")}:</span>
+											<span>
+												{translations(
+													brew.fields.brewLocation === "roaster" ? "labels.brewedAtRoaster" : "labels.brewedAtHome"
+												)}
+											</span>
+										</div>
+										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.date")}:</span>
-											<span>{formatBrewDate(brew.fields.brewDate as string)}</span>
+											<span>{formatBrewDate(brew.fields.brewDate) || "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.method")}:</span>
-											<span>{brew.fields.brewMethod}</span>
+											<span>{brew.fields.brewMethod ?? "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.grinder")}:</span>
-											<span>{brew.fields.grinder}</span>
+											<span>{brew.fields.grinder ?? "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.grindSetting")}:</span>
-											<span>{brew.fields.grindSetting}</span>
+											<span>{brew.fields.grindSetting ?? "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.waterTemp")}:</span>
-											<span>
-												{brew.fields.waterTemp}
-												{brew.fields.waterTemp ? "°F" : ""}
-											</span>
+											<span>{brew.fields.waterTemp !== undefined ? `${brew.fields.waterTemp}°F` : "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.coffeeDose")}:</span>
-											<span>
-												{brew.fields.coffeeDose}
-												{brew.fields.coffeeDose ? "g" : ""}
-											</span>
+											<span>{brew.fields.coffeeDose !== undefined ? `${brew.fields.coffeeDose}g` : "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.bloomYield")}:</span>
-											<span>
-												{brew.fields.bloomYield}
-												{brew.fields.bloomYield ? "g" : ""}
-											</span>
+											<span>{brew.fields.bloomYield !== undefined ? `${brew.fields.bloomYield}g` : "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.coffeeYield")}:</span>
 											<span>
-												{brew.fields.coffeeYield}g{" "}
-												{brew.fields.coffeeYield ? `${gramsToFluidOunces(brew.fields.coffeeYield)} fl oz` : ""}
+												{brew.fields.coffeeYield !== undefined
+													? `${brew.fields.coffeeYield}g (${gramsToFluidOunces(brew.fields.coffeeYield)} fl oz)`
+													: "N/A"}
 											</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.bloomTime")}:</span>
-											<span>
-												{brew.fields.bloomTime}
-												{brew.fields.bloomTime ? " seconds" : ""}
-											</span>
+											<span>{brew.fields.bloomTime !== undefined ? `${brew.fields.bloomTime} seconds` : "N/A"}</span>
 										</div>
 										<div className="flex justify-between border-b pb-2">
 											<span className="font-medium">{translations("labels.brewTime")}:</span>
-											<span>{brew.fields.brewTime}</span>
+											<span>{brew.fields.brewTime ?? "N/A"}</span>
 										</div>
 									</div>
 								</section>

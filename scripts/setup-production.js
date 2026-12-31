@@ -9,7 +9,7 @@
  * 3. Create the new user account
  *
  * Usage:
- *   DATABASE_URL="your-production-url" node scripts/setup-production.js
+ *   DATABASE_URL="your-neon-pooled-url" DATABASE_URL_UNPOOLED="your-neon-direct-url" node scripts/setup-production.js
  */
 
 const { PrismaClient } = require("@prisma/client");

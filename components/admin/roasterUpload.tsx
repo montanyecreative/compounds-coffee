@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 interface UploadResult {
@@ -22,6 +23,7 @@ interface RoasterUploadProps {
 }
 
 export function RoasterUpload({ isAdmin = true }: RoasterUploadProps) {
+	const router = useRouter();
 	const [file, setFile] = useState<File | null>(null);
 	const [uploading, setUploading] = useState(false);
 	const [result, setResult] = useState<UploadResult | null>(null);
@@ -117,6 +119,7 @@ export function RoasterUpload({ isAdmin = true }: RoasterUploadProps) {
 			}
 
 			setResult(data);
+			router.refresh();
 		} catch (err: any) {
 			setError(err.message || "An error occurred while uploading the file");
 		} finally {
@@ -142,6 +145,7 @@ export function RoasterUpload({ isAdmin = true }: RoasterUploadProps) {
 			}
 
 			setResult(data);
+			router.refresh();
 		} catch (err: any) {
 			setError(err.message || "An error occurred while syncing from SFTP");
 		} finally {

@@ -8,6 +8,16 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "@/lib/useTranslations";
 import { Button } from "@/components/ui/button";
 
+// Shown in every section that used to describe Contentful
+function NeonUpdateNote() {
+	return (
+		<p className="my-3 border-l-2 border-brown pl-3 text-sm italic text-gray-400">
+			<strong>Update, December 29th, 2026:</strong> On this date we decided to go with Neon over Contentful for ease of data
+			organization.
+		</p>
+	);
+}
+
 function HowImMadeContent() {
 	const searchParams = useSearchParams();
 	const currentLang = searchParams.get("lang") || "en-US";
@@ -80,23 +90,24 @@ function HowImMadeContent() {
 										Next.js
 									</Link>
 									, using a template I built a couple years ago for fast development. All the coffee data—brews, methods,
-									and roaster information is stored and managed through a content management system called{" "}
+									and roaster information is stored in a serverless Postgres database called{" "}
 									<Link
-										href="https://www.contentful.com"
+										href="https://neon.com"
 										target="_blank"
 										rel="noopener noreferrer"
 										className="underline text-brown hover:text-white"
-										title="Visit Contentful's homepage"
+										title="Visit Neon's homepage"
 									>
-										Contentful
+										Neon
 									</Link>
 									. A password protected admin dashboard is available to add, update, and delete data through
-									communication with Contentful&apos;s API. Please see the{" "}
+									the database. Please see the{" "}
 									<a href="#technical-architecture" className="underline text-brown hover:text-white">
 										tech stack section
 									</a>{" "}
 									for more information.
 								</p>
+								<NeonUpdateNote />
 							</div>
 						</div>
 					</section>
@@ -146,10 +157,8 @@ function HowImMadeContent() {
 											<strong className="text-white">Prisma</strong> - Type-safe database ORM
 										</li>
 										<li>
-											<strong className="text-white">PostgreSQL</strong> - Relational database
-										</li>
-										<li>
-											<strong className="text-white">Contentful</strong> - Headless CMS for content
+											<strong className="text-white">Neon</strong> - Serverless PostgreSQL database for coffee content, user
+											accounts, and settings
 										</li>
 										<li>
 											<strong className="text-white">NextAuth.js</strong> - Authentication
@@ -161,6 +170,7 @@ function HowImMadeContent() {
 											<strong className="text-white">AWS Transfer Family</strong> - SFTP service
 										</li>
 									</ul>
+									<NeonUpdateNote />
 								</div>
 								<div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
 									<h4 className="text-lg font-semibold mb-3 text-brown">
@@ -226,13 +236,17 @@ function HowImMadeContent() {
 												Authentication helper functions
 											</li>
 											<li>
-												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/contentful.ts</code> -
-												Contentful main file for communication with Contentful&apos;s API.
+												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/neon.ts</code> - Main file for
+												reading and writing coffee brews, brew methods, and roasters in Neon.
+											</li>
+											<li>
+												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/contentful.ts</code> - The
+												previous Contentful code, commented out and kept for reference.
 											</li>
 											<li>
 												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/geocoding.ts</code> -
-												Contentful does not accept addresses so I had to add functions that would turn addresses
-												into lat/long to send to Contentful&apos;s API. Also has functions for Google Maps API and
+												Functions that turn addresses into lat/long, which is how roaster locations are stored in Neon. Also
+												has functions for Google Maps API and
 												Geocoding API. Please refer to the{" "}
 												<a
 													href="#roasters-and-shops-locator-key-feature"
@@ -244,38 +258,40 @@ function HowImMadeContent() {
 											</li>
 											<li>
 												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/i18n.ts</code> -
-												Internationalization helper functions. For all non-Contentful text, JSON files are used to
-												store the text.
+												Internationalization helper functions. For all text that is not stored in Neon, JSON files are
+												used to store the text.
 											</li>
 											<li>
 												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/prisma.ts</code> - Prisma
-												main file for communication with the PostgreSQL database on Vercel.
+												client for communication with the Neon PostgreSQL database.
 											</li>
 											<li>
 												<code className="bg-gray-800 px-2 py-1 rounded text-brown">lib/processRoastersFile.ts</code>
 												- Helper functions for automated roaster data imports.
 											</li>
 										</ul>
+										<NeonUpdateNote />
 									</div>
 									<div>
 										<h4 className="text-lg font-semibold mb-2 text-white">
 											{translations("howImMade.sections.dataManagement")}
 										</h4>
-										<p className="mb-3">The application uses a hybrid approach to data management:</p>
+										<p className="mb-3">Application data lives in one Neon database, with uploaded files in AWS S3:</p>
 										<ul className="list-disc list-inside space-y-1 ml-4 text-sm">
 											<li>
-												<strong className="text-white">Contentful CMS</strong> - Stores coffee brews, brew methods,
-												and roaster information. This allows non-technical users to manage content.
+												<strong className="text-white">Neon, coffee content</strong> - Stores coffee brews, brew methods,
+												and roaster information in related tables.
 											</li>
 											<li>
-												<strong className="text-white">PostgreSQL Database</strong> - Stores user accounts, admin
-												settings, and application state via Prisma ORM through Vercel.
+												<strong className="text-white">Neon, application data</strong> - Stores user accounts and admin
+												settings. Everything in Neon is accessed through Prisma ORM.
 											</li>
 											<li>
 												<strong className="text-white">AWS S3</strong> - Stores uploaded files like roaster Excel
 												sheets.
 											</li>
 										</ul>
+										<NeonUpdateNote />
 									</div>
 									<div>
 										<h4 className="text-lg font-semibold mb-2 text-white">
@@ -306,11 +322,12 @@ function HowImMadeContent() {
 										{translations("howImMade.sections.coffeeBrewsMethods")}
 									</h4>
 									<p className="text-gray-300 mb-3">
-										Comprehensive information for different coffee brews and brewing methods. Content is managed through
-										Contentful and pulled in through Contentful&apos;s API.
+										Comprehensive information for different coffee brews and brewing methods. Content is stored in
+										Neon and read through Prisma.
 									</p>
+									<NeonUpdateNote />
 									<p className="text-sm text-gray-400">
-										<strong>Tech:</strong> Contentful CMS, Next.js dynamic routes, responsive design
+										<strong>Tech:</strong> Neon, Prisma, Next.js dynamic routes, responsive design
 									</p>
 								</div>
 								<div
@@ -326,40 +343,43 @@ function HowImMadeContent() {
 											map showing roasters and coffee shops
 										</a>{" "}
 										with two way geocoding, map themeing, search functionality, and a toggle between map and grid views.
-										Content is managed through AWS S3, a cron job, and Contentful, pulled in through Contentful&apos;s
-										API.
+										Content is managed through AWS S3, a cron job, and Neon.
 									</p>
+									<NeonUpdateNote />
 									<p className="text-gray-300 mb-3">
 										As noted above in the{" "}
 										<a href="#application-structure" className="underline text-brown hover:text-white">
 											application structure section
 										</a>
-										, Contentful does not accept addresses so functions were added that turn addresses into lat/long to
-										send to Contentful&apos;s API. Once the content pages are built in Contentful, the store locator
-										page grabs the locations and geocodes the lat/long back into addresses to display if the lat/long do
+										, locations are stored as coordinates, so functions were added that turn addresses into lat/long before
+										saving them to Neon. Once the roasters are in Neon, the store locator page grabs the locations and geocodes the lat/long back into addresses to display if the lat/long do
 										not exist already, using Google Maps API.
 									</p>
 									<p className="text-gray-300 mb-3">
-										Here is an example of the object expected to be sent to Contentful&apos;s API for the roasters and
-										shop locations:
+										Here is the Prisma model for the roasters and shop locations table in Neon:
 									</p>
 									<pre className="bg-gray-800 p-4 rounded text-brown overflow-x-auto">
-										<code>{`interface RoasterAndShopSkeleton extends EntrySkeletonType {
-    contentTypeId: "roastersAndShops" | "roastersAndShopsTest";
-    fields: {
-        shopName: string;
-        shopLocation: {
-            lat: number;
-            lon: number;
-        };
-        shopWebsite: string;
-        shopPhoneNumber: string;
-    };
+										<code>{`model Roaster {
+    id              String   @id @default(cuid())
+    shopName        String
+    lat             Float?
+    lon             Float?
+    shopWebsite     String?
+    shopPhoneNumber String?
+    address         String?
+    googlePlaceId   String?
+    uploadKey       String?
+    editedByHand    Boolean  @default(false)
+    tags            String[] @default([])
+    createdAt       DateTime @default(now())
+    updatedAt       DateTime @updatedAt
+    brews           CoffeeBrew[]
 }`}</code>
 									</pre>
 									<p className="text-gray-300 mb-3">
-										Once logged in via the provided credentials, you will then be able to see the data toggle button on
-										the roasters and shops locator page. The test data comes from the excel file stored via AWS.
+										Roasters can be added in the admin dashboard or imported from an Excel file, either uploaded or
+										stored in AWS. Each address is geocoded when it is saved. Google reviews are built in but
+										turned off for now to avoid API costs.
 									</p>
 									<p className="text-gray-300 mb-3">
 										There is also search functionality built into the map and grid views. You can search by store name,
@@ -370,7 +390,7 @@ function HowImMadeContent() {
 										theme and a custom one using the color palette of Compounds Coffee project.
 									</p>
 									<p className="text-sm text-gray-400">
-										<strong>Tech:</strong> Google Maps API, React Google Maps, Geocoding API, Contentful CMS
+										<strong>Tech:</strong> Google Maps API, React Google Maps, Geocoding API, Neon
 									</p>
 								</div>
 								<div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
@@ -379,9 +399,10 @@ function HowImMadeContent() {
 									</h4>
 									<p className="text-gray-300 mb-3">
 										Full bilingual support for English and French with language switching and persistent preferences via
-										URL parameters. (Contentful free plan only supports two languages). JSON translation storage
-										elsewhere used for ease.
+										URL parameters. Translated brew method content is stored in Neon, one row per language. JSON translation
+										storage elsewhere used for ease.
 									</p>
+									<NeonUpdateNote />
 									<p className="text-sm text-gray-400">
 										<strong>Tech:</strong> Custom translation system, JSON locale files, URL-based language routing
 									</p>
@@ -391,15 +412,15 @@ function HowImMadeContent() {
 										{translations("howImMade.sections.adminDashboard")}
 									</h4>
 									<p className="text-gray-300 mb-3">
-										Protected admin area for managing brews, uploading roaster data via Excel, configuring scheduled
-										syncs, and managing SFTP connections. Prisma database is used to store user accounts through Vercel.
+										Protected admin area for adding, editing, and deleting brews, roasters, and brew methods, importing
+										roaster data via Excel, configuring scheduled
+										syncs, and managing SFTP connections. User accounts are stored in Neon.
 									</p>
 									<p className="text-gray-300 mb-3">
 										View access only for provided credentials unless given admin access.
 									</p>
 									<p className="text-sm text-gray-400">
-										<strong>Tech:</strong> NextAuth.js, Prisma, AWS S3, Excel parsing (xlsx), SFTP client, Vercel,
-										Postgres
+										<strong>Tech:</strong> NextAuth.js, Prisma, AWS S3, Excel parsing (xlsx), SFTP client, Vercel, Neon
 									</p>
 								</div>
 								<div className="bg-gray-900 rounded-lg p-6 border border-gray-800">
@@ -407,17 +428,18 @@ function HowImMadeContent() {
 										{translations("howImMade.sections.automatedDataSync")}
 									</h4>
 									<p className="text-gray-300 mb-3">
-										Scheduled cron jobs that sync roaster data from AWS S3 SFTP servers and update Contentful entries
+										Scheduled cron jobs that sync roaster data from AWS S3 SFTP servers and update the roaster rows in Neon
 										automatically.
 									</p>
+									<NeonUpdateNote />
 									<p className="text-gray-300 mb-3">Scheduled cron jobs are set to run every day at 1:10 PM CST.</p>
 									<p className="text-gray-300 mb-3">
-										Once the cron job is run, the roaster data that existed in Contentful is deleted and the new data is
-										added. I am unsure if there are quota limits within Contentful that could prevent this from being
-										scalable at the time of writing.
+										Once the cron job is run, the file is compared with the roasters in Neon: new roasters are added,
+										changed ones are updated, and imported ones that are no longer in the file are deleted. Roasters
+										added or edited in the dashboard are left alone.
 									</p>
 									<p className="text-sm text-gray-400">
-										<strong>Tech:</strong> Vercel Cron, Contentful Management API, SFTP client, Excel processing
+										<strong>Tech:</strong> Vercel Cron, Neon, Prisma, SFTP client, Excel processing
 									</p>
 								</div>
 							</div>
@@ -431,16 +453,17 @@ function HowImMadeContent() {
 								<ul className="list-disc list-inside space-y-1 ml-4">
 									<li>
 										<Link
-											href="https://www.contentful.com/help/getting-started/contentful-glossary/"
+											href="https://neon.com/docs/introduction"
 											target="_blank"
 											rel="noopener noreferrer"
 											className="underline text-brown hover:text-white"
-											title="Visit Contentful's glossary page"
+											title="Visit Neon's documentation"
 										>
-											Contentful Glossary
+											Neon Documentation
 										</Link>
 									</li>
 								</ul>
+								<NeonUpdateNote />
 							</div>
 						</div>
 
@@ -478,14 +501,12 @@ function HowImMadeContent() {
 												this strategy for simplicity and speed.
 											</li>
 											<li>
-												Sometimes the builds may appear that they&apos;ve failed in GitHub. This is a false positive
-												I&apos;ve noticed. I currently have builds automatically functioning in tandem with
-												Contentful content updates using hooks. Anytime a new content entry is added in Contentful,
-												the build redeploys to factor in the content update. At this point of exploring, I&apos;m
-												unsure if this is the best way of handling this or if there is a less resource heavy way to
-												handle it via the builds.
+												Builds used to redeploy through hooks whenever content changed in Contentful. That is no longer
+												needed: pages read from Neon when they are requested, so content updates show up without a new
+												build.
 											</li>
 										</ul>
+										<NeonUpdateNote />
 									</div>
 								</div>
 							</div>

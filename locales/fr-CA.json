@@ -4,7 +4,7 @@
 		"brewMethods": "Méthodes d'infusion",
 		"contact": "Nous joindre",
 		"roasters": "Torréfacteurs/Boutiques",
-		"admin": "Admin",
+		"admin": "Tableau de bord",
 		"login": "Connexion",
 		"logout": "Déconnexion"
 	},
@@ -13,6 +13,9 @@
 		"back": "← Retour aux méthodes d’infusion"
 	},
 	"labels": {
+		"brewedAt": "Infusé à",
+		"brewedAtHome": "La maison",
+		"brewedAtRoaster": "La torréfaction",
 		"targets": "Cibles",
 		"timing": "Chronométrage",
 		"notes": "Notes",
@@ -110,9 +113,9 @@
 		"contactUs": "Contactez-nous"
 	},
 	"errors": {
-		"noBrewMethodsFound": "Aucune méthode d'infusion trouvée dans Contentful.",
-		"noCoffeeBrewsFound": "Aucune infusion de café trouvée. Assurez-vous que vos identifiants Contentful sont correctement configurés.",
-		"noRoastersFound": "Aucun torréfacteur trouvé dans Contentful."
+		"noBrewMethodsFound": "Aucune méthode d'infusion trouvée.",
+		"noCoffeeBrewsFound": "Aucune infusion de café trouvée. Assurez-vous que votre connexion à la base de données Neon est correctement configurée.",
+		"noRoastersFound": "Aucun torréfacteur trouvé."
 	},
 	"coffeeBrews": {
 		"addFirstBrew": "Ajouter votre première infusion",
@@ -152,6 +155,12 @@
 		"ctaAria": "Accéder à la page des infusions de café"
 	},
 	"roasters": {
+		"reviews": {
+			"title": "Avis Google",
+			"count": "{count} avis",
+			"seeAll": "Voir tout sur Google Maps",
+			"stars": "{rating} étoiles sur 5"
+		},
 		"search": {
 			"storeNamePlaceholder": "Rechercher par nom de boutique...",
 			"zipcodePlaceholder": "Entrez votre code postal...",
@@ -240,7 +249,7 @@
 	"howImMade": {
 		"title": "Comment je suis fait",
 		"subtitle": "Un regard transparent sur la technologie, l'architecture et les décisions derrière Compounds Coffee",
-		"lastUpdated": "Dernière mise à jour : 5 décembre 2025",
+		"lastUpdated": "Dernière mise à jour : 29 décembre 2026",
 		"notTranslated": "Cette page est intentionnellement en grande partie non traduite.",
 		"nav": {
 			"technicalArchitecture": "Architecture technique",
@@ -271,7 +280,7 @@
 			"repositoryDisclaimers": "Dépôt/Avertissements"
 		},
 		"disclaimers": {
-			"notPwaKit": "Ceci n'est pas censé être une ressource 1-1 sur la façon de construire sur pwa-kit. Ceci est un exemple de la façon dont Contentful peut communiquer avec React et Next.js.",
+			"notPwaKit": "Ceci n'est pas censé être une ressource 1-1 sur la façon de construire sur pwa-kit. Ceci est un exemple de la façon dont Neon peut communiquer avec React et Next.js. Mise à jour, 29 décembre 2026 : à cette date, nous avons décidé d'opter pour Neon plutôt que Contentful pour faciliter l'organisation des données.",
 			"frontendLeaning": "Mes connaissances technologiques sont plus orientées front-end. En ce qui concerne le développement backend, je suis sûr qu'il y a beaucoup de refactorisation que je pourrais faire ou des façons de mieux faire les choses. J'ai définitivement favorisé \"faire un PoC\" pour que ça fonctionne là où c'était nécessaire. Je suis toujours ouvert aux commentaires et à la façon de m'améliorer."
 		}
 	}

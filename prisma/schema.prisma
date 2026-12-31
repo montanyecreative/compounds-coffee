@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")          // Neon pooled connection, used by the app
+  directUrl = env("DATABASE_URL_UNPOOLED") // Neon direct connection, used by migrations
 }
 
 enum UserRole {
@@ -28,4 +29,101 @@ model Settings {
   scheduledSyncEnabled     Boolean  @default(false)
   scheduledSyncTime        String   @default("13:10") // 1:10 PM in 24-hour format
   updatedAt                DateTime @updatedAt
+}
+
+// Coffee content. Moved here from Contentful; ids of migrated rows are the original Contentful entry ids.
+
+enum BrewLocation {
+  home
+  roaster
+}
+
+model CoffeeBrew {
+  id                  String   @id @default(cuid())
+  brewLocation        BrewLocation @default(home)
+  name                String
+  slug                String?  @unique // generated from the name, used in the page URL
+  region              String?
+  roastLevel          String?
+  process             String?
+  brewMethod          String?
+  brewDate            String?  // ISO date, may include a time and UTC offset
+  grinder             String?
+  grindSetting        Float?
+  waterTemp           Float?
+  coffeeDose          Float?
+  bloomYield          Float?
+  coffeeYield         Float?
+  bloomTime           String?
+  brewTime            String?
+  tastingHighlights   String?
+  tastingNotes        String?
+  notes               String?
+  link                String?
+  price               Float?
+  priceToQualityRatio Int?
+  roasterId           String?
+  roaster             Roaster? @relation(fields: [roasterId], references: [id], onDelete: SetNull)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([name])
+  @@index([roasterId])
+}
+
+model Roaster {
+  id              String       @id @default(cuid())
+  shopName        String
+  lat             Float?
+  lon             Float?
+  shopWebsite     String?
+  shopPhoneNumber String?
+  address         String?
+  googlePlaceId   String?      // used to load Google reviews
+  uploadKey       String?      // name in the Excel file, set only on roasters the upload created
+  editedByHand    Boolean      @default(false) // changed in the dashboard, so the upload leaves it alone
+  tags            String[]     @default([])
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  brews           CoffeeBrew[]
+
+  @@index([shopName])
+}
+
+// Base row holds the en-US copy; other locales live in BrewMethodTranslation.
+model BrewMethod {
+  id                String                  @id @default(cuid())
+  brewMethod        String
+  slug              String?
+  brewTempRange     String?
+  optimalCoffeeDose Float?
+  targetBloomYield  Float?
+  targetBrewYield   Float?
+  targetBloomTime   String?
+  targetBrewTime    String?
+  textField1        String?
+  textField2        String?
+  linkToProduct     String?
+  iconUrl           String?
+  tags              String[]                @default([])
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  translations      BrewMethodTranslation[]
+
+  @@index([brewMethod])
+}
+
+model BrewMethodTranslation {
+  brewMethodId    String
+  locale          String
+  brewMethod      String?
+  brewTempRange   String?
+  targetBloomTime String?
+  targetBrewTime  String?
+  textField1      String?
+  textField2      String?
+  linkToProduct   String?
+  method          BrewMethod @relation(fields: [brewMethodId], references: [id], onDelete: Cascade)
+
+  @@id([brewMethodId, locale])
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { CoffeeBrewPost } from "@/lib/contentful";
+// import { CoffeeBrewPost } from "@/lib/contentful";
+import type { CoffeeBrewPost } from "@/lib/neon";
 import { useTranslations } from "@/lib/useTranslations";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";

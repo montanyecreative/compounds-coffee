@@ -1,6 +1,7 @@
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
-import { getBrewMethods } from "@/lib/contentful";
+// import { getBrewMethods } from "@/lib/contentful";
+import { getBrewMethods } from "@/lib/neon";
 import BrewMethodsGrid from "@/components/brewLog/brewMethodsGrid";
 import { getTranslations } from "@/lib/i18n";
 import Image from "next/image";

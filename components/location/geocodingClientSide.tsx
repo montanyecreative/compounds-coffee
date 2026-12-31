@@ -2,11 +2,13 @@
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { LoadScript } from "@react-google-maps/api";
-import { Roaster } from "@/lib/contentful";
+// import { Roaster } from "@/lib/contentful";
+import type { Roaster } from "@/lib/neon";
 
 interface RoasterLocationProps {
 	locationData: { lat: number; lon: number } | undefined;
 	roasterId: string;
+	savedAddress?: string; // skips the Google lookup when present
 }
 
 const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY as string;
@@ -154,6 +156,22 @@ function RoasterLocationContent({ locationData, roasterId }: RoasterLocationProp
 }
 
 export default function RoasterLocation(props: RoasterLocationProps) {
+	if (props.savedAddress) {
+		return (
+			<a
+				href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(props.savedAddress)}`}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="text-brown hover:underline cursor-pointer"
+			>
+				{props.savedAddress}
+			</a>
+		);
+	}
+	return <GeocodedRoasterLocation {...props} />;
+}
+
+function GeocodedRoasterLocation(props: RoasterLocationProps) {
 	// Use a combination of roasterId and location as key to force React to create a new component instance
 	// This ensures each unique location gets its own component instance
 	const locationKey = props.locationData

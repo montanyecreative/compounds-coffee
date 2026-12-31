@@ -34,6 +34,29 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
 
+## Data Storage
+
+Coffee brews, brew methods, roasters, user accounts, and settings are stored in [Neon](https://neon.com) (serverless Postgres) and accessed through Prisma.
+
+> **Update, December 29th, 2026:** On this date we decided to go with Neon over Contentful for ease of data organization. The Contentful code is still in `lib/contentful.ts`, commented out. The active code is in `lib/neon.ts`.
+
+Set these in `.env`:
+
+- `DATABASE_URL`: Neon pooled connection string, used by the app. Use the one Neon labels `POSTGRES_PRISMA_URL`, which allows 15 seconds to connect
+- `DATABASE_URL_UNPOOLED`: Neon direct connection string, used by migrations
+
+Then create the tables:
+
+```bash
+npx prisma migrate deploy
+```
+
+`scripts/migrate-to-neon.js` is the script that copied the existing data into Neon. It only adds missing rows, so it is safe to run again.
+
+### Google reviews (off by default)
+
+Google reviews on roaster pages and "Fill in from Google" in the dashboard use the Google Places API, which can cost money. They stay off unless you set `GOOGLE_PLACES_ENABLED=true`. The map and address lookup work either way.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
@@ -58,7 +81,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 - https://tailwindcss.com/docs/installation
 - https://nextjs.org/docs
 - https://react.dev/
-- https://www.contentful.com/nextjs-starter/
+- https://neon.com/docs/introduction (replaced the Contentful starter on December 29th, 2026, see [Data Storage](#data-storage))
 
 ## To Do List
 

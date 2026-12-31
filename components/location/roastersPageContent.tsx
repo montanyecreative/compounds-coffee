@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Roaster } from "@/lib/contentful";
+// import { Roaster } from "@/lib/contentful";
+import type { Roaster } from "@/lib/neon";
 import RoastersGrid from "@/components/location/roastersGrid";
 import RoastersMap from "@/components/location/roastersMap";
 
